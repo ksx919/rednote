@@ -42,4 +42,28 @@ interface PostApiService {
         @Query("isLike") isLike: Boolean
     ): BaseResponse<Boolean>
 
+    @POST("posts/collect")
+    suspend fun collect(
+        @Query("targetId") targetId: Long,
+        @Query("isCollect") isCollect: Boolean
+    ): BaseResponse<Boolean>
+
+    @GET("posts/my")
+    suspend fun getMyPosts(
+        @Query("lastId") lastId: Long? = null,
+        @Query("size") size: Int = 10
+    ): BaseResponse<CursorResult<PostInfo>>
+
+    @GET("posts/my/liked")
+    suspend fun getMyLikedPosts(
+        @Query("lastId") lastId: Long? = null,
+        @Query("size") size: Int = 10
+    ): BaseResponse<CursorResult<PostInfo>>
+
+    @GET("posts/my/collected")
+    suspend fun getMyCollectedPosts(
+        @Query("lastId") lastId: Long? = null,
+        @Query("size") size: Int = 10
+    ): BaseResponse<CursorResult<PostInfo>>
+
 }

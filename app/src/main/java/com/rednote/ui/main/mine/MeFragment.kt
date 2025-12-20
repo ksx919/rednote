@@ -51,6 +51,32 @@ class MeFragment : BaseFragment<FragmentMeBinding, MeViewModel>() {
         binding.ivAvatar.setOnClickListener {
             pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
+
+        setupViewPager()
+    }
+
+    private fun setupViewPager() {
+        val titles = listOf("笔记", "收藏", "赞过")
+
+        binding.viewPager.adapter = object : androidx.viewpager2.adapter.FragmentStateAdapter(this) {
+            override fun getItemCount(): Int = titles.size
+
+            override fun createFragment(position: Int): androidx.fragment.app.Fragment {
+                return when (position) {
+                    0 -> ProfilePostListFragment.newInstance(ProfilePostListViewModel.TYPE_MY_POSTS)
+                    1 -> ProfilePostListFragment.newInstance(ProfilePostListViewModel.TYPE_COLLECTED)
+                    2 -> ProfilePostListFragment.newInstance(ProfilePostListViewModel.TYPE_LIKED)
+                    else -> throw IllegalArgumentException("Invalid position")
+                }
+            }
+        }
+
+        // 禁用预加载（按需加载）或者设置 OffscreenPageLimit
+        binding.viewPager.offscreenPageLimit = 1
+
+        com.google.android.material.tabs.TabLayoutMediator(binding.tabLayout, binding.viewPager) { tab, position ->
+            tab.text = titles[position]
+        }.attach()
     }
 
     override fun initObservers() {
@@ -59,6 +85,10 @@ class MeFragment : BaseFragment<FragmentMeBinding, MeViewModel>() {
 
     override fun initData() {
         refreshUserInfo()
+        // 静默刷新个人信息
+        viewModel.syncLatestUserInfo {
+            refreshUserInfo()
+        }
     }
 
     private fun refreshUserInfo() {
@@ -67,6 +97,9 @@ class MeFragment : BaseFragment<FragmentMeBinding, MeViewModel>() {
             binding.tvNickname.text = user.nickname
             binding.tvRedId.text = "小红书号：${user.id}"
             binding.tvBio.text = user.bio.ifEmpty { "暂时还没有简介" }
+            
+            binding.tvFollowingCount.text = user.followingCount.toString()
+            binding.tvFollowerCount.text = user.followerCount.toString()
             
             // 加载头像
             loadAvatar(user.avatarUrl)

@@ -51,8 +51,11 @@ class FeedAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         setHasStableIds(true)
     }
 
-    fun submitList(newList: List<PostInfo>, isLoading: Boolean) {
+    private var hasMoreData = true
+    
+    fun submitList(newList: List<PostInfo>, isLoading: Boolean, hasMore: Boolean = true) {
         isFooterLoading = isLoading
+        hasMoreData = hasMore
         differ.submitList(newList) {
             // 仅刷新 Footer 状态，避免刷新整个列表
             // 必须在 Diff 计算完成后的回调中执行，否则 itemCount 还是旧的
@@ -135,7 +138,7 @@ class FeedAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             holder.bind(item)
 
         } else if (holder is FooterViewHolder) {
-            holder.bind(isFooterLoading)
+            holder.bind(isFooterLoading, hasMoreData, differ.currentList.isNotEmpty())
         }
     }
 
@@ -159,19 +162,41 @@ class FeedAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     }
 
     class FooterViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        fun bind(isVisible: Boolean) {
+        private val loadingView: View = itemView.findViewById(R.id.loading_view)
+        private val noMoreView: View = itemView.findViewById(R.id.tv_no_more)
+
+        fun bind(isLoading: Boolean, hasMore: Boolean, hasItems: Boolean) {
             val params = itemView.layoutParams
-            if (isVisible) {
-                params.height = ViewGroup.LayoutParams.WRAP_CONTENT
-                params.width = ViewGroup.LayoutParams.MATCH_PARENT
-                itemView.visibility = View.VISIBLE
-            } else {
-                // 隐藏时高度设为 0，防止占位
+            
+            // 如果列表为空，不显示 Footer（除非正在加载）
+            if (!hasItems && !isLoading) {
                 params.height = 0
                 params.width = 0
                 itemView.visibility = View.GONE
+                itemView.layoutParams = params
+                return
             }
+
+            params.height = ViewGroup.LayoutParams.WRAP_CONTENT
+            params.width = ViewGroup.LayoutParams.MATCH_PARENT
+            itemView.visibility = View.VISIBLE
             itemView.layoutParams = params
+
+            if (isLoading) {
+                loadingView.visibility = View.VISIBLE
+                noMoreView.visibility = View.GONE
+            } else if (!hasMore) {
+                loadingView.visibility = View.GONE
+                noMoreView.visibility = View.VISIBLE
+            } else {
+                // 既不加载，又有更多 -> 隐藏 Footer (等待滑动触发)
+                // 或者显示一个“上拉加载更多”的提示，这里选择隐藏，滑动时自动触发
+                // 但为了不占位，这里设为 GONE 比较好，或者高度为 0
+                // 注意：如果高度为 0，可能导致无法滑动到底部触发 Idle
+                // 常见做法是留一点高度或者设为 INVISIBLE
+                 params.height = 0
+                 itemView.visibility = View.GONE
+            }
         }
     }
 }

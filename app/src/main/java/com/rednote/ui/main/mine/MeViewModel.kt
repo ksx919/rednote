@@ -46,4 +46,18 @@ class MeViewModel : BaseViewModel() {
             }
         }
     }
+    fun syncLatestUserInfo(onComplete: (() -> Unit)? = null) {
+        launchDataLoad {
+            try {
+                val response = RetrofitClient.userApiService.getMe()
+                if (response.code == 200 && response.data != null) {
+                    // 更新本地缓存
+                    UserManager.saveUser(response.data)
+                    onComplete?.invoke()
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+    }
 }

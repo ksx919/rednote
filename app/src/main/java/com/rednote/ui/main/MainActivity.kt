@@ -87,7 +87,7 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
             updateBottomNavigationState("weather")
         }
         binding.tvMessage.setOnClickListener {
-            switchToFragment(PlaceholderFragment(), "message")
+            switchToFragment(com.rednote.ui.main.message.MessageFragment(), "message")
             updateBottomNavigationState("message")
         }
         binding.tvMe.setOnClickListener {

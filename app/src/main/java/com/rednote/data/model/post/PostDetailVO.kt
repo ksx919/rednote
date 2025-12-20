@@ -25,5 +25,8 @@ data class PostDetailVO(
     // 定义为 var，因为在详情页点赞后需要动态修改这些值并刷新 UI
     var likeCount: Int,
     var commentCount: Int,
-    var isLiked: Boolean
+    var collectCount: Int,
+    var isLiked: Boolean,
+    var isCollected: Boolean,
+    var isFollowed: Boolean = false // 是否关注了作者
 ) : Parcelable

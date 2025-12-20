@@ -95,7 +95,15 @@ class PostDetailActivity : BaseActivity<ActivityPostDetailBinding>() {
 
         binding.btnBack.setOnClickListener { finish() }
         binding.llLike.setOnClickListener { viewModel.togglePostLike() }
+        binding.llCollect.setOnClickListener { viewModel.togglePostCollect() }
         binding.tvInput.setOnClickListener { showCommentDialog() }
+        binding.btnFollow.setOnClickListener { viewModel.toggleFollow() }
+
+        binding.btnMessage.setOnClickListener {
+            val detail = viewModel.postDetail.value ?: return@setOnClickListener
+            // 跳转到聊天页
+            com.rednote.ui.main.message.chat.ChatActivity.start(this, detail.authorId, detail.authorName)
+        }
     }
 
     override fun finish() {
@@ -131,7 +139,9 @@ class PostDetailActivity : BaseActivity<ActivityPostDetailBinding>() {
                 authorAvatar = intent.getStringExtra("POST_AVATAR"),
                 likeCount = 0,
                 commentCount = 0,
-                isLiked = false
+                collectCount = 0,
+                isLiked = false,
+                isCollected = false
             )
 
             // 1. 更新 UI
@@ -144,6 +154,8 @@ class PostDetailActivity : BaseActivity<ActivityPostDetailBinding>() {
             // 3. 禁用点赞
             binding.llLike.alpha = 0.5f
             binding.llLike.isEnabled = false
+            binding.llCollect.alpha = 0.5f
+            binding.llCollect.isEnabled = false
 
             return // 【重要】直接返回，不执行下面的网络请求
         }
@@ -178,7 +190,9 @@ class PostDetailActivity : BaseActivity<ActivityPostDetailBinding>() {
                 authorAvatar = intent.getStringExtra("POST_AVATAR"),
                 likeCount = intent.getIntExtra("POST_LIKES", 0),
                 commentCount = 0,
-                isLiked = intent.getBooleanExtra("POST_IS_LIKED", false)
+                collectCount = 0,
+                isLiked = intent.getBooleanExtra("POST_IS_LIKED", false),
+                isCollected = false
             )
             updatePostUI(tempVO)
         }
@@ -270,6 +284,7 @@ class PostDetailActivity : BaseActivity<ActivityPostDetailBinding>() {
 
         // 底部栏更新
         binding.tvLikeCount.text = data.likeCount.toString()
+        binding.tvCollectCount.text = data.collectCount.toString()
         binding.tvCommentCount.text = data.commentCount.toString()
 
         // 更新点赞图标颜色
@@ -281,9 +296,39 @@ class PostDetailActivity : BaseActivity<ActivityPostDetailBinding>() {
             binding.ivLikeIcon.setColorFilter("#333333".toColorInt())
         }
 
+        // 更新收藏图标颜色
+        if (data.isCollected) {
+            binding.ivCollectIcon.setImageResource(R.drawable.ic_star_filled)
+            binding.ivCollectIcon.setColorFilter("#FFC107".toColorInt()) // 黄色
+        } else {
+            binding.ivCollectIcon.setImageResource(R.drawable.ic_star)
+            binding.ivCollectIcon.setColorFilter("#333333".toColorInt())
+        }
+
         // 作者信息
         binding.tvAuthorName.text = data.authorName
         Glide.with(this).load(data.authorAvatar).circleCrop().into(binding.ivAuthorAvatar)
+
+        // 关注按钮状态
+        val currentUserId = UserManager.getUserId()
+        if (currentUserId != null && currentUserId == data.authorId) {
+            // 是自己的帖子 -> 隐藏关注和私信按钮
+            binding.btnFollow.visibility = android.view.View.GONE
+            binding.btnMessage.visibility = android.view.View.GONE
+        } else {
+            // 是别人的帖子 -> 显示并更新状态
+            binding.btnFollow.visibility = android.view.View.VISIBLE
+            binding.btnMessage.visibility = android.view.View.VISIBLE
+            if (data.isFollowed) {
+                binding.btnFollow.text = "已关注"
+                binding.btnFollow.setBackgroundResource(R.drawable.bg_capsule_gray_outline)
+                binding.btnFollow.setTextColor("#999999".toColorInt())
+            } else {
+                binding.btnFollow.text = "关注"
+                binding.btnFollow.setBackgroundResource(R.drawable.bg_btn_red_capsule)
+                binding.btnFollow.setTextColor("#FFFFFF".toColorInt())
+            }
+        }
     }
 
     private fun prepareResultIfNeeded() {

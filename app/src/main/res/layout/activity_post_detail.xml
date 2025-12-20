@@ -53,7 +53,33 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:text="一只开心" />
 
-        <!-- 关注按钮（暂不实现）-->
+        <!-- 私信按钮 -->
+        <ImageView
+            android:id="@+id/btn_message"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginEnd="8dp"
+            android:padding="8dp"
+            android:src="@drawable/ic_chat_outline"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btn_follow"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- 关注按钮 -->
+        <TextView
+            android:id="@+id/btn_follow"
+            android:layout_width="64dp"
+            android:layout_height="28dp"
+            android:layout_marginEnd="16dp"
+            android:background="@drawable/bg_btn_red_capsule"
+            android:gravity="center"
+            android:text="关注"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -66,7 +92,7 @@
         app:layout_constraintBottom_toTopOf="@id/layout_bottom_bar"
         app:layout_constraintTop_toBottomOf="@id/layout_top_bar" />
 
-    <!-- 3. 底部固定操作栏 (保持不变) -->
+    <!-- 3. 底部固定操作栏 -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/layout_bottom_bar"
         android:layout_width="match_parent"
@@ -81,6 +107,7 @@
             android:background="#F0F0F0"
             app:layout_constraintTop_toTopOf="parent"/>
 
+        <!-- 输入框 -->
         <TextView
             android:id="@+id/tv_input"
             android:layout_width="0dp"
@@ -98,7 +125,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- 点赞区 -->
+        <!-- 1. 点赞区 (靠左) -->
         <LinearLayout
             android:id="@+id/ll_like"
             android:layout_width="wrap_content"
@@ -106,7 +133,7 @@
             android:gravity="center"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp"
-            app:layout_constraintEnd_toStartOf="@+id/ll_comment"
+            app:layout_constraintEnd_toStartOf="@+id/ll_collect"
             >
 
             <ImageView
@@ -127,7 +154,36 @@
                 tools:text="20"/>
         </LinearLayout>
 
-        <!-- 评论区 -->
+        <!-- 2. 【新增】收藏区 (中间) -->
+        <LinearLayout
+            android:id="@+id/ll_collect"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            app:layout_constraintEnd_toStartOf="@+id/ll_comment"
+            >
+
+            <ImageView
+                android:id="@+id/iv_collect_icon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:src="@drawable/ic_star"
+                app:tint="#333333"/>
+
+            <TextView
+                android:id="@+id/tv_collect_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:textColor="#333333"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="5"/>
+        </LinearLayout>
+
+        <!-- 3. 评论区 (靠右) -->
         <LinearLayout
             android:id="@+id/ll_comment"
             android:layout_width="wrap_content"

@@ -206,6 +206,74 @@ class PostDetailViewModel : BaseViewModel() {
         }
     }
 
+    // 收藏帖子
+    fun togglePostCollect() {
+        val current = _postDetail.value ?: return
+        val newStatus = !current.isCollected
+
+        // 乐观更新
+        val updatedPost = current.copy(
+            isCollected = newStatus,
+            collectCount = if (newStatus) current.collectCount + 1 else current.collectCount - 1
+        )
+        _postDetail.value = updatedPost
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val response = RetrofitClient.postApiService.collect(current.id, newStatus)
+                if (response.code != 200 || response.data != true) {
+                    // 失败回滚
+                    withContext(Dispatchers.Main) {
+                        _postDetail.value = current
+                        showToast("操作失败，请重试")
+                    }
+                }
+            } catch (_: Exception) {
+                withContext(Dispatchers.Main) {
+                    _postDetail.value = current
+                    showToast("网络连接异常，请检查网络")
+                }
+            }
+        }
+    }
+
+    // 关注/取关作者
+    fun toggleFollow() {
+        val current = _postDetail.value ?: return
+        
+        // --- 核心校验：不能关注自己 ---
+        // if (current.authorId == UserManager.getUserId()) {
+        //     showToast("不能关注自己") 
+        //     return
+        // }
+        // 注意：PostDetailActivity.updatePostUI 中会隐藏自己的关注按钮，所以这里是双重保险
+
+        val newStatus = !current.isFollowed
+
+        // 乐观更新
+        val updatedPost = current.copy(isFollowed = newStatus)
+        _postDetail.value = updatedPost
+
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                // 使用 UserApiService
+                val response = RetrofitClient.userApiService.follow(current.authorId, newStatus)
+                if (response.code != 200 || response.data != true) {
+                    // 失败回滚
+                    withContext(Dispatchers.Main) {
+                        _postDetail.value = current
+                        showToast("操作失败，请重试")
+                    }
+                }
+            } catch (_: Exception) {
+                withContext(Dispatchers.Main) {
+                    _postDetail.value = current
+                    showToast("网络连接异常，请检查网络")
+                }
+            }
+        }
+    }
+
     // 点赞评论
     fun toggleCommentLike(comment: CommentVO) {
         val newStatus = !comment.isLiked

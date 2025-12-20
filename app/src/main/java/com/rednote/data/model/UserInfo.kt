@@ -5,5 +5,7 @@ data class UserInfo(
     val email: String,
     val nickname: String,
     val avatarUrl: String,
-    val bio: String
+    val bio: String,
+    val followingCount: Int = 0,
+    val followerCount: Int = 0
 )
