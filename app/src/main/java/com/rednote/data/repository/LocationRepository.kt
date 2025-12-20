@@ -44,7 +44,12 @@ class LocationRepository {
                             postToMain { onError("定位成功但无法获取城市信息") }
                         }
                     } else {
-                        postToMain { onError("定位失败，请检查权限设置") }
+                        val errorMsg = when (location.errorCode) {
+                            4 -> "定位失败，请检查网络设置"
+                            12 -> "定位失败，请检查权限设置"
+                            else -> "定位失败(码:${location.errorCode})，请重试"
+                        }
+                        postToMain { onError(errorMsg) }
                     }
                 } else {
                     postToMain { onError("定位结果为空") }

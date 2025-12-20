@@ -10,8 +10,15 @@ import com.rednote.utils.FeedViewPool
 import com.tencent.mmkv.MMKV
 
 class RedNoteApp : Application() {
+
+    companion object {
+        lateinit var instance: RedNoteApp
+            private set
+    }
     override fun onCreate() {
         super.onCreate()
+        instance = this
+
 
         // --- 初始化  ---
         MMKV.initialize(this)

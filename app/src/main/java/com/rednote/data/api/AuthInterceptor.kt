@@ -1,5 +1,8 @@
 package com.rednote.data.api
 
+import android.content.Intent
+import com.rednote.RedNoteApp
+import com.rednote.ui.login.LoginActivity
 import com.rednote.utils.TokenManager
 import okhttp3.Interceptor
 import okhttp3.Response
@@ -21,6 +24,16 @@ class AuthInterceptor : Interceptor {
             // .addHeader("device-type", "android")
             .build()
 
-        return chain.proceed(newRequest)
+        val response = chain.proceed(newRequest)
+
+        if (response.code == 401) {
+            TokenManager.clearToken()
+            val context = RedNoteApp.instance
+            val intent = Intent(context, LoginActivity::class.java)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            context.startActivity(intent)
+        }
+
+        return response
     }
 }
