@@ -17,6 +17,7 @@ import com.rednote.data.model.comment.CommentVO
 import com.rednote.data.model.post.PostDetailVO
 import com.rednote.databinding.ActivityPostDetailBinding
 import com.rednote.ui.base.BaseActivity
+import com.rednote.ui.main.message.chat.ChatActivity
 import com.rednote.utils.CommentLayoutCalculator
 import com.rednote.utils.CommentUIConfig
 import com.rednote.utils.ImageSizeUtils
@@ -102,7 +103,7 @@ class PostDetailActivity : BaseActivity<ActivityPostDetailBinding>() {
         binding.btnMessage.setOnClickListener {
             val detail = viewModel.postDetail.value ?: return@setOnClickListener
             // 跳转到聊天页
-            com.rednote.ui.main.message.chat.ChatActivity.start(this, detail.authorId, detail.authorName)
+            ChatActivity.start(this, detail.authorId, detail.authorName)
         }
     }
 

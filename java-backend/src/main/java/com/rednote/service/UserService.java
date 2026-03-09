@@ -13,5 +13,8 @@ public interface UserService extends IService<User> {
     UserInfoVO login(String email, String password);
 
     // 添加业务接口：上传头像
-    String uploadAvatar(MultipartFile avatar,Long userId);
+    String uploadAvatar(MultipartFile avatar, Long userId);
+
+    // 添加业务接口：获取用户信息
+    UserInfoVO getUserInfo(Long userId);
 }

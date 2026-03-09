@@ -1,5 +1,6 @@
 package com.rednote.data.api
 
+import com.rednote.BuildConfig
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -7,7 +8,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import java.util.concurrent.TimeUnit
 
 object RetrofitClient {
-    private const val BASE_URL = "http://10.132.185.112:8080/rednote/"
+    private val BASE_URL = BuildConfig.BASE_URL
 
     private val okHttpClient by lazy {
         // 日志拦截器，能看到请求头、参数、返回结果
@@ -47,5 +48,9 @@ object RetrofitClient {
 
     val commentApiService: CommentApiService by lazy {
         retrofit.create(CommentApiService::class.java)
+    }
+
+    val messageApiService: MessageApiService by lazy {
+        retrofit.create(MessageApiService::class.java)
     }
 }

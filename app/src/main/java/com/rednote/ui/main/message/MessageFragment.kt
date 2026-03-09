@@ -10,12 +10,14 @@ import com.rednote.databinding.FragmentMessageBinding
 import com.rednote.ui.base.BaseFragment
 import kotlinx.coroutines.launch
 
+import com.rednote.ui.main.message.chat.ChatActivity
+
 class MessageFragment : BaseFragment<FragmentMessageBinding, MessageViewModel>() {
 
     override val viewModel: MessageViewModel by viewModels()
 
     private val conversationAdapter = ConversationAdapter { item ->
-        com.rednote.ui.main.message.chat.ChatActivity.start(requireContext(), item.userId, item.nickname)
+        ChatActivity.start(requireContext(), item.userId, item.nickname)
     }
 
     override fun getViewBinding(inflater: LayoutInflater, container: ViewGroup?): FragmentMessageBinding {
@@ -33,6 +35,15 @@ class MessageFragment : BaseFragment<FragmentMessageBinding, MessageViewModel>()
         lifecycleScope.launch {
             viewModel.conversationList.collect { list ->
                 conversationAdapter.submitList(list)
+            }
+        }
+
+        // 监听错误消息
+        lifecycleScope.launch {
+            viewModel.errorMessage.collect { error ->
+                error?.let {
+                    Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                }
             }
         }
     }

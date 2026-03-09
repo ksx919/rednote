@@ -29,6 +29,13 @@ android {
         buildConfigField("String", "AMAP_WEB_API_KEY", "\"$amapWebApiKey\"")
         val amapApikey = localProperties.getProperty("AMAP_API_KEY") ?: ""
         manifestPlaceholders["AMAP_API_KEY"] = amapApikey
+
+        // Server configuration
+        val serverHost = localProperties.getProperty("SERVER_HOST") ?: "192.168.2.7"
+        val httpPort = localProperties.getProperty("HTTP_PORT") ?: "8080"
+        val wsPort = localProperties.getProperty("WS_PORT") ?: "8081"
+        buildConfigField("String", "BASE_URL", "\"http://$serverHost:$httpPort/rednote/\"")
+        buildConfigField("String", "WS_URL", "\"ws://$serverHost:$wsPort/ws\"")
     }
 
     buildTypes {

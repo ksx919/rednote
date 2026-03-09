@@ -71,25 +71,45 @@
             android:scaleType="fitCenter"
             android:src="@drawable/ic_add_red"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/tv_message"
+            app:layout_constraintEnd_toStartOf="@+id/layout_message_tab"
             app:layout_constraintStart_toEndOf="@+id/tv_weather"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <TextView
-            android:id="@+id/tv_message"
+        <FrameLayout
+            android:id="@+id/layout_message_tab"
             android:layout_width="0dp"
             android:layout_height="0dp"
             android:clickable="true"
-            android:gravity="center"
-            android:paddingBottom="4dp"
-            android:text="@string/message"
-            android:textColor="@color/gray"
-            android:textSize="@dimen/text_size_medium"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/tv_me"
             app:layout_constraintHorizontal_weight="1"
             app:layout_constraintStart_toEndOf="@+id/iv_add"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent">
+
+            <TextView
+                android:id="@+id/tv_message"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:paddingBottom="4dp"
+                android:text="@string/message"
+                android:textColor="@color/gray"
+                android:textSize="@dimen/text_size_medium" />
+
+            <TextView
+                android:id="@+id/tv_message_badge"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:layout_marginStart="24dp"
+                android:layout_marginBottom="12dp"
+                android:background="@drawable/bg_circle_pink"
+                android:gravity="center"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:visibility="gone" />
+
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tv_me"
@@ -104,7 +124,7 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_weight="1"
-            app:layout_constraintStart_toEndOf="@+id/tv_message"
+            app:layout_constraintStart_toEndOf="@+id/layout_message_tab"
             app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>

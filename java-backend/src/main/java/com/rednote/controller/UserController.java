@@ -22,7 +22,8 @@ public class UserController {
 
     /**
      * 注册接口
-     * 前端传入 JSON: { "email": "xx@xx.com", "passwordHash": "123456", "nickname": "小红" }
+     * 前端传入 JSON: { "email": "xx@xx.com", "passwordHash": "123456", "nickname": "小红"
+     * }
      */
     @PostMapping("/register")
     public Result<UserInfoVO> register(@RequestBody RegisterDTO registerDTO) {
@@ -65,10 +66,17 @@ public class UserController {
         return Result.success(userService.updateById(user));
     }
 
-    //上传头像
+    // 上传头像
     @PostMapping("/upload-avatar")
     public Result<String> uploadAvatar(@RequestParam("avatar") MultipartFile avatar) {
         Long id = UserContext.getUserId();
         return Result.success(userService.uploadAvatar(avatar, id));
+    }
+
+    // 获取当前登录用户信息 (包含最新的关注/粉丝数)
+    @GetMapping("/me")
+    public Result<UserInfoVO> getMe() {
+        Long id = UserContext.getUserId();
+        return Result.success(userService.getUserInfo(id));
     }
 }

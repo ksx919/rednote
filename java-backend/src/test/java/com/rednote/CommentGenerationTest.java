@@ -1,6 +1,8 @@
 package com.rednote;
 
+import cn.hutool.core.bean.BeanUtil;
 import com.rednote.entity.Comment;
+import com.rednote.entity.vo.CommentVO;
 import com.rednote.service.CommentService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -136,8 +138,8 @@ public class CommentGenerationTest {
             }
         }
 
-        Comment comment = commentService.publishComment(dto, multipartFile);
+        CommentVO comment = commentService.publishComment(dto, multipartFile);
         UserContext.clear();
-        return comment;
+        return BeanUtil.copyProperties(comment, Comment.class);
     }
 }

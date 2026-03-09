@@ -11,6 +11,12 @@ import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.google.android.material.tabs.TabLayoutMediator
 
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+
+import com.google.android.material.tabs.TabLayout
+import com.rednote.utils.EventBus
+
 class HomeTopBarFragment : BaseFragment<FragmentHomeTopBarBinding, EmptyViewModel>() {
 
     override val viewModel: EmptyViewModel by viewModels()
@@ -40,8 +46,21 @@ class HomeTopBarFragment : BaseFragment<FragmentHomeTopBarBinding, EmptyViewMode
             tab.text = titles[position]
         }.attach()
 
-        // 默认选中第二个Tab（发现），因为它是主要的Feed流
-        // 注意：TabLayoutMediator attach后，ViewPager会自动同步Tab，所以设置ViewPager的currentItem即可
+        // 默认选中第二个Tab（发现）
         binding.viewPager.setCurrentItem(1, false)
+
+        // 监听 Tab 点击事件（用于双击/再次点击刷新）
+        binding.tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab?) {}
+            override fun onTabUnselected(tab: TabLayout.Tab?) {}
+            override fun onTabReselected(tab: TabLayout.Tab?) {
+                // 如果是“发现” Tab (position 1) 被再次点击 -> 触发刷新
+                if (tab?.position == 1) {
+                    lifecycleScope.launch {
+                        EventBus.emitRefresh(EventBus.RefreshType.DISCOVERY_TAB_CLICK)
+                    }
+                }
+            }
+        })
     }
 }

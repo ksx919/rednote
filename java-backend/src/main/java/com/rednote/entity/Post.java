@@ -30,6 +30,8 @@ public class Post {
 
     private Integer likeCount;
 
+    private Integer collectCount;
+
     private Integer commentCount;
 
     private Integer imgWidth;

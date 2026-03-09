@@ -3,6 +3,7 @@ package com.rednote.ui.main.home
 import android.app.Activity
 import android.content.Intent
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
@@ -13,6 +14,7 @@ import com.rednote.data.model.post.PostInfo
 import com.rednote.databinding.FragmentContentBinding
 import com.rednote.ui.base.BaseFragment
 import com.rednote.ui.detail.PostDetailActivity
+import com.rednote.utils.EventBus
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -174,26 +176,39 @@ class ContentFragment : BaseFragment<FragmentContentBinding, ContentViewModel>()
                 // 2. 统一处理可见性状态 (互斥逻辑)
                 if (state.isError) {
                     // 错误态
-                    binding.llErrorView.visibility = android.view.View.VISIBLE
-                    binding.llEmptyView.visibility = android.view.View.GONE
-                    binding.swipeRefresh.visibility = android.view.View.GONE
+                    binding.llErrorView.visibility = View.VISIBLE
+                    binding.llEmptyView.visibility = View.GONE
+                    binding.swipeRefresh.visibility = View.GONE
                     binding.swipeRefresh.isRefreshing = false
                 } else if (state.isEmpty) {
                     // 空状态
-                    binding.llErrorView.visibility = android.view.View.GONE
-                    binding.llEmptyView.visibility = android.view.View.VISIBLE
-                    binding.swipeRefresh.visibility = android.view.View.GONE
+                    binding.llErrorView.visibility = View.GONE
+                    binding.llEmptyView.visibility = View.VISIBLE
+                    binding.swipeRefresh.visibility = View.GONE
                     binding.swipeRefresh.isRefreshing = false
                 } else {
                     // 内容态 (包括加载中)
-                    binding.llErrorView.visibility = android.view.View.GONE
-                    binding.llEmptyView.visibility = android.view.View.GONE
-                    binding.swipeRefresh.visibility = android.view.View.VISIBLE
+                    binding.llErrorView.visibility = View.GONE
+                    binding.llEmptyView.visibility = View.GONE
+                    binding.swipeRefresh.visibility = View.VISIBLE
                     
                     // 同步 Loading 状态
                     binding.swipeRefresh.post {
                         binding.swipeRefresh.isRefreshing = state.isLoading
                     }
+                }
+            }
+        }
+        
+        // 监听全局刷新事件
+        lifecycleScope.launch {
+            EventBus.refreshEvent.collect { type ->
+                if (!isAdded || isDetached) return@collect
+                // 收到刷新事件，判断类型（如果是发现页，或者首页）
+                // 暂时这里无论哪个事件都刷新自己（因为 ContentFragment 就是发现页的主体）
+                if (isVisible) {
+                    binding.rvFeed.scrollToPosition(0)
+                    viewModel.loadFeed(isRefresh = true, size = 10)
                 }
             }
         }

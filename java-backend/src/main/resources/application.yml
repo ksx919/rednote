@@ -16,24 +16,42 @@ spring:
     password: ${MYSQL_PASSWORD}
     type: com.alibaba.druid.pool.DruidDataSource
     druid:
-      # 连接池配置
+      # 连接池大小
       initial-size: 5
       min-idle: 5
       max-active: 20
-      # 配置获取连接等待超时的时间
-      max-wait: 60000
-      # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
-      time-between-eviction-runs-millis: 60000
-      # 配置一个连接在池中最小生存的时间，单位是毫秒
+
+      # !!! 连接获取超时时间应缩短 !!!
+      max-wait: 3000  # 建议改为3秒，避免应用线程长时间阻塞
+
+      # !!! 核心保活配置优化 !!!
+      # 检测间隔改为30秒
+      time-between-eviction-runs-millis: 30000
+
+      # 最小空闲时间保持5分钟
       min-evictable-idle-time-millis: 300000
-      # 用来检测连接是否有效的sql
+
+      # !!! 新增：最大空闲时间（非常重要）!!!
+      max-evictable-idle-time-millis: 600000  # 10分钟，防止连接无限期空闲
+
+      # 探活SQL
       validation-query: SELECT 1
-      # 申请连接的时候检测，如果空闲时间大于timeBetweenEvictionRunsMillis，执行validationQuery检测连接是否有效
+      validation-query-timeout: 1000  # 新增：验证查询超时1秒
+
+      # 空闲检测开关
       test-while-idle: true
-      # 申请连接时执行validationQuery检测连接是否有效
       test-on-borrow: false
-      # 归还连接时执行validationQuery检测连接是否有效
       test-on-return: false
+
+      # 开启keepAlive
+      keep-alive: true
+      keep-alive-between-time-millis: 120000  # 每2分钟保活一次（默认值）
+
+      stat-view-servlet:
+        enabled: true
+        url-pattern: /druid/*
+        login-username: admin
+        login-password: admin
 
 jwt:
   secret: ${JWT_SECRET}
@@ -49,3 +67,17 @@ mybatis-plus:
   mapper-locations: classpath:mapper/*.xml
   configuration:
     map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+websocket:
+  port: 8081
+  path: /ws
+
+# 日志配置
+logging:
+  level:
+    com.rednote.mapper: debug
+    com.rednote.controller: info
+    com.rednote.service: info
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

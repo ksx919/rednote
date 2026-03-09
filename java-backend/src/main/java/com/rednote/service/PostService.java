@@ -21,4 +21,16 @@ public interface PostService extends IService<Post> {
 
     // 点赞/取消点赞
     boolean likePost(Long postId, boolean isLike);
+
+    // 收藏/取消收藏
+    boolean collectPost(Long postId, boolean isCollect);
+
+    // 获取用户发布的帖子
+    CursorResult<PostInfoVO> getMyPosts(Long userId, Long lastId, int size);
+
+    // 获取用户点赞的帖子
+    CursorResult<PostInfoVO> getMyLikedPosts(Long userId, Long lastId, int size);
+
+    // 获取用户收藏的帖子
+    CursorResult<PostInfoVO> getMyCollectedPosts(Long userId, Long lastId, int size);
 }

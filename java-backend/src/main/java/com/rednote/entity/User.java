@@ -28,4 +28,12 @@ public class User {
     // 自动填充更新时间
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updatedAt;
+
+    private Integer followingCount;
+
+    private Integer followerCount;
+
+    private Integer receivedLikeCount;
+
+    private Integer receivedCollectCount;
 }

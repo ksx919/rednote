@@ -9,4 +9,9 @@ public class UserInfoVO {
     private String nickname;
     private String avatarUrl;
     private String bio;
+    private Integer followingCount;
+    private Integer followerCount;
+    private Integer receivedLikeCount;
+    private Integer receivedCollectCount;
+    private Integer totalLikedCollected;
 }

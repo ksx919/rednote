@@ -21,4 +21,8 @@ public class PostInfoVO {
     private Integer width;
 
     private Boolean isLiked;
+
+    private Integer collectCount;
+
+    private Boolean isCollected;
 }

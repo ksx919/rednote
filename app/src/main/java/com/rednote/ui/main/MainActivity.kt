@@ -2,11 +2,14 @@ package com.rednote.ui.main
 
 import android.content.Intent
 import android.graphics.Typeface
+import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.amap.api.location.AMapLocationClient
 import com.rednote.R
+import com.rednote.data.model.message.WebSocketMessage
+import com.rednote.data.websocket.WebSocketClient
 import com.rednote.databinding.ActivityMainBinding
 import com.rednote.ui.base.BaseActivity
 import com.rednote.ui.main.mine.MeFragment
@@ -14,6 +17,10 @@ import com.rednote.ui.main.weather.WeatherFragment
 import com.rednote.ui.main.home.HomeFragment
 import com.rednote.ui.main.home.PlaceholderFragment
 import com.rednote.ui.publish.AddActivity
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import com.rednote.ui.main.message.MessageFragment
+import com.rednote.utils.EventBus
 
 class MainActivity : BaseActivity<ActivityMainBinding>() {
     
@@ -42,6 +49,36 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
         // 默认显示首页
         switchToFragment(HomeFragment(), "home")
         updateBottomNavigationState("home")
+
+        // 登录后立即连接 WebSocket
+        WebSocketClient.getInstance().connect()
+
+        // 监听未读消息数，更新底部导航栏角标
+        lifecycleScope.launch {
+            EventBus.unreadCount.collect { count ->
+                updateMessageBadge(count)
+            }
+        }
+
+        // 监听 WebSocket 新消息，触发会话列表刷新（更新未读数）
+        lifecycleScope.launch {
+            EventBus.wsMessage.collect { message ->
+                if (message.type == WebSocketMessage.MessageType.MESSAGE) {
+                    EventBus.emitMessageEvent(
+                        EventBus.MessageEvent.NewMessage(message.conversationId ?: "")
+                    )
+                }
+            }
+        }
+    }
+
+    private fun updateMessageBadge(count: Int) {
+        if (count > 0) {
+            binding.tvMessageBadge.visibility = View.VISIBLE
+            binding.tvMessageBadge.text = if (count > 99) "99+" else count.toString()
+        } else {
+            binding.tvMessageBadge.visibility = View.GONE
+        }
     }
 
     private fun updateBottomNavigationState(selectTab: String) {
@@ -79,15 +116,22 @@ class MainActivity : BaseActivity<ActivityMainBinding>() {
 
     private fun setupBottomNavigation() {
         binding.tvHome.setOnClickListener {
-            switchToFragment(HomeFragment(), "home")
-            updateBottomNavigationState("home")
+            // 如果已经在首页，触发刷新
+            if (binding.tvHome.currentTextColor == getColor(R.color.black)) {
+                lifecycleScope.launch {
+                    EventBus.emitRefresh(EventBus.RefreshType.HOME_TAB_CLICK)
+                }
+            } else {
+                switchToFragment(HomeFragment(), "home")
+                updateBottomNavigationState("home")
+            }
         }
         binding.tvWeather.setOnClickListener {
             switchToFragment(WeatherFragment(), "weather")
             updateBottomNavigationState("weather")
         }
-        binding.tvMessage.setOnClickListener {
-            switchToFragment(com.rednote.ui.main.message.MessageFragment(), "message")
+        binding.layoutMessageTab.setOnClickListener {
+            switchToFragment(MessageFragment(), "message")
             updateBottomNavigationState("message")
         }
         binding.tvMe.setOnClickListener {

@@ -23,6 +23,9 @@ public class PostDetailVO {
 
     // === 交互数据 ===
     private Integer likeCount;
+    private Integer collectCount;
     private Integer commentCount;
     private Boolean isLiked; // 状态：当前登录用户是否点赞了该贴
+    private Boolean isCollected; // 状态：当前登录用户是否收藏了该贴
+    private Boolean isFollowed; // 状态：当前登录用户是否关注了作者
 }

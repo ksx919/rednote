@@ -9,7 +9,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.rednote.databinding.ActivityChatBinding
 import com.rednote.ui.base.BaseActivity
+import com.rednote.utils.EventBus
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 class ChatActivity : BaseActivity<ActivityChatBinding>() {
 
@@ -78,6 +80,23 @@ class ChatActivity : BaseActivity<ActivityChatBinding>() {
                     }
                 }
             }
+        }
+
+        // 监听错误消息
+        lifecycleScope.launch {
+            viewModel.errorMessage.collect { error ->
+                error?.let {
+                    android.widget.Toast.makeText(this@ChatActivity, it, android.widget.Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        // 返回时通知会话列表刷新（更新已读状态）
+        runBlocking {
+            EventBus.emitMessageEvent(EventBus.MessageEvent.ConversationListRefresh)
         }
     }
 }

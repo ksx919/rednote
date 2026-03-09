@@ -64,7 +64,12 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
 
         // 使用hutool将User转为UserInfoVO
-        return BeanUtil.copyProperties(user, UserInfoVO.class);
+        UserInfoVO vo = BeanUtil.copyProperties(user, UserInfoVO.class);
+        // 计算获赞与收藏总数
+        int total = (user.getReceivedLikeCount() == null ? 0 : user.getReceivedLikeCount())
+                + (user.getReceivedCollectCount() == null ? 0 : user.getReceivedCollectCount());
+        vo.setTotalLikedCollected(total);
+        return vo;
     }
 
     @Override
@@ -85,5 +90,14 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
 
         return avatarUrl;
+    }
+
+    @Override
+    public UserInfoVO getUserInfo(Long userId) {
+        User user = getById(userId);
+        if (user == null) {
+            throw new RuntimeException("用户不存在");
+        }
+        return BeanUtil.copyProperties(user, UserInfoVO.class);
     }
 }
